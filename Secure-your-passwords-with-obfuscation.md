@@ -1,3 +1,5 @@
 There are several ways to simple veil your passwords like the ROT13 or the Caesar cipher.
 
 With mystic-crypt-ui you can create your custom obfuscation cipher and save it to an encrypted file. 
+
+In this version only one way obfuscation is provided. One way obfuscation means that you can only obfuscate but not de-obfuscate, like building a hash.
