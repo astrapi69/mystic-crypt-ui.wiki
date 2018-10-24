@@ -1,0 +1,1 @@
+There are several ways to simple veil your passwords like the ROT13 or the Caesar cipher.
