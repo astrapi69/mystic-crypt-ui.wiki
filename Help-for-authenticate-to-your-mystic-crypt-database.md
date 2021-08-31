@@ -1,6 +1,7 @@
 # create new mystic-crypt database
 
 !!!This is a new feature so at this time not available in the application.!!!
+
 For create a new mystic-crypt database and encrypt your data you will need to define first the file.
 
 # define the master key
@@ -17,8 +18,3 @@ For all option above remember to copy the password or a private key or both and 
 The same applies for the mystic-crypt database file.
 
 After that you can save the mystic-crypt database by clicking ok.
-
-# open existing mystic-crypt database
-
-
-
