@@ -18,3 +18,13 @@ For all option above remember to copy the password or a private key or both and 
 The same applies for the mystic-crypt database file.
 
 After that you can save the mystic-crypt database by clicking ok.
+
+# create private key
+
+If you choose to create a private key for your master key, you have to create it by your creation of your mystic-crypt database file.
+This private key can than selected if you create a second mystic-crypt database file. Other private keys are for now not supported.
+
+# password
+
+If you want to create your master key with a password choose a secure password or let it generate it from the generation dialog. 
+If you generate the password with the the generation dialog the password is automatically copied to the clipboard, so you can save it to save place.
