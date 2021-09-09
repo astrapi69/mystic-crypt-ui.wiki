@@ -8,7 +8,7 @@ For create a new mystic-crypt database and encrypt your data you will need to de
  
 You master key consist either from a password or a private key or a combination of both.
 
-Before you create the master key you have to deside which is the appropriate master key for you.
+Before you create the master key with the 'Create your master key dialog' you have to deside which is the appropriate master key for you.
 
 If you want only with a password check the appropriate checkbox and leave the private key checkbox unchecked and set the password.
 If you want only with a private key check the appropriate checkbox and leave the password checkbox unchecked and set the private key.
