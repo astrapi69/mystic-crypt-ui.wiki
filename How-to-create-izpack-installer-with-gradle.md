@@ -16,3 +16,7 @@ Execution failed for task ':jar'.
 > Could not get unknown property 'release.mystic-crypt.key.alias' for root project 'mystic-crypt-ui' of type org.gradle.api.Project.
 ```
 This error means that the property 'release.mystic-crypt.key.alias' for the keystore is not set.
+
+# izpack migration to izpack 5
+
+The project is migrated to to new major version izpack 5.x. Version 5.4.x uses old version izpack 4.x
