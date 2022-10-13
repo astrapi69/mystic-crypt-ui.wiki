@@ -9,3 +9,10 @@ This will automatically the signed installation jar file in the projects build d
 # Trouble shooting
 
 If no installation jar file is generated, see if the property 'createIzPackInstaller' is set to true
+
+If the following error comes 
+```shell
+Execution failed for task ':jar'.
+> Could not get unknown property 'release.mystic-crypt.key.alias' for root project 'mystic-crypt-ui' of type org.gradle.api.Project.
+```
+This error means that the property 'release.mystic-crypt.key.alias' for the keystore is not set.
