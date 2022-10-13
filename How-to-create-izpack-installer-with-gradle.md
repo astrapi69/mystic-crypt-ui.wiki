@@ -20,4 +20,5 @@ This error means that the property 'release.mystic-crypt.key.alias' for the keys
 # izpack migration to izpack 5
 
 The project is migrated to to new major version izpack 5.x. 
+
 Versions before 6.x uses old version izpack 4.x
