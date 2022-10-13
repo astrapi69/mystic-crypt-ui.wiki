@@ -1,1 +1,7 @@
-Since version 6 all the gradle.build file is splitted in section files. For create the izpack installer file you have to start the build process with gradle. This will automatically the jar file but commonly on development the version is a snapshot and the jar file is not signed. Thats why will the izPackCreateInstaller task fail because we have to create only on release an installer file. For tests you can remove the check in the task jar.doLast 
+# Overview
+
+Since version 6 all the build.gradle file is splitted in several section gradle files. One of them is the 'izpack.gradle' file.
+
+Before you create the izpack installer file you have to to set the property 'createIzPackInstaller' to true and than execute the clean and the build task process with gradle.
+
+This will automatically the signed installation jar file in the projects build directory(mystic-crypt-ui/build/distributions). The generated signed installation jar file can now be deployed for installation to any OS.
