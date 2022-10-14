@@ -15,7 +15,20 @@ If the following error comes
 Execution failed for task ':jar'.
 > Could not get unknown property 'release.mystic-crypt.key.alias' for root project 'mystic-crypt-ui' of type org.gradle.api.Project.
 ```
-This error means that the property 'release.mystic-crypt.key.alias' for the keystore is not set.
+This error means that the property 'release.mystic-crypt.key.alias' for the keystore is not set. In the gradle.properties they are the following properties for the keystore:
+
+```
+##############################
+# keystore properties keys   #
+##############################
+mysticCryptStoreFile=release.mystic-crypt.store.file
+mysticCryptStoreType=release.mystic-crypt.store.type
+mysticCryptStorePassword=release.mystic-crypt.store.password
+mysticCryptKeyPassword=release.mystic-crypt.key.password
+mysticCryptKeyAlias=release.mystic-crypt.key.alias
+```
+
+The follow the same pattern as described in this [article](https://asterios-raptis.medium.com/protect-sensible-data-in-your-build-gradle-file-27c908293711)
 
 # izpack migration to izpack 5
 
