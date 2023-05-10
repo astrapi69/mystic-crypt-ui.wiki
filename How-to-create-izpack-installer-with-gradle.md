@@ -10,7 +10,7 @@ For more detailed information see the izpack task in the build.gradle file or go
 # Notes
 
 Since version 6 the build.gradle file is splitted in several section gradle files. One of them is the 'izpack.gradle' file. This file contains the izpack task.
-In the packaging.gradle are the tasks for generate the jar, signed jar and withAllDependenciesJar.
+In the 'packaging.gradle' file are the tasks for generate the jar, signed jar and withAllDependenciesJar.
 
 # Trouble shooting
 
@@ -21,7 +21,7 @@ If the following error comes
 Execution failed for task ':jar'.
 > Could not get unknown property 'release.mystic-crypt.key.alias' for root project 'mystic-crypt-ui' of type org.gradle.api.Project.
 ```
-This error means that the property 'release.mystic-crypt.key.alias' for the keystore is not set. In the gradle.properties they are the following properties for the keystore:
+This error means that the property 'release.mystic-crypt.key.alias' for the keystore is not set. In the project gradle.properties they are the following properties for the keystore:
 
 ```
 ##############################
