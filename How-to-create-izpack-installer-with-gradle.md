@@ -1,7 +1,7 @@
 # Overview
 
 
-Before you create the izpack installer file you have to to set the property 'createIzPackInstaller' to true and than execute the clean and the build task process with gradle. The signed jar file is now in the directory mystic-crypt-ui/build/libs and ready for start the 'izPackCreateInstaller' task that will automatically generate the signed installation jar file in the projects distributions directory(mystic-crypt-ui/build/distributions). The generated signed installation jar file can now be deployed for installation to any OS.
+Before you create the izpack installer file you have to to set the property 'createIzPackInstaller' to true and then execute the clean and the build task process with gradle. This process will generate the jar files in the directory mystic-crypt-ui/build/libs and the signed jar files in the directory mystic-crypt-ui/build/signed. Now we can run the 'izPackCreateInstaller' task that will automatically get the signed jar file and generate the installation jar file in the projects distributions directory(mystic-crypt-ui/build/distributions). The generated signed installation jar file can now be deployed for installation to any OS.
 
 
 For more detailed information see the izpack task in the build.gradle file or go direct to the
@@ -10,6 +10,7 @@ For more detailed information see the izpack task in the build.gradle file or go
 # Notes
 
 Since version 6 the build.gradle file is splitted in several section gradle files. One of them is the 'izpack.gradle' file. This file contains the izpack task.
+In the packaging.gradle are the tasks for generate the jar, signed jar and withAllDependenciesJar.
 
 # Trouble shooting
 
@@ -40,3 +41,4 @@ The follow the same pattern as described in this [article](https://asterios-rapt
 The project is migrated to to new major version izpack 5.x. 
 
 Versions before 6.x uses old version izpack 4.x
+
