@@ -1,7 +1,5 @@
 # new mystic-crypt database
 
-!!!This is a new feature so at this time not available in the application.!!!
-
 For create a new mystic-crypt database and encrypt your data you will need to define first the file.
 
 # define the master key
