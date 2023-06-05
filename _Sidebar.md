@@ -1,7 +1,7 @@
 * [Home](./Home)
   * [Home](https://github.com/astrapi69/mystic-crypt-ui/wiki)
 * [Help](./Help)
-  * [create new mystic crypt database](https://github.com/astrapi69/mystic-crypt-ui/wiki/Help:-create-new-mystic-crypt-database)
+  * [create new mystic crypt database](https://github.com/astrapi69/mystic-crypt-ui/wiki/create-new-mystic-crypt-database)
   * [open your mystic crypt database](https://github.com/astrapi69/mystic-crypt-ui/wiki/open-existing-mystic-crypt-database)
   * [authenticate to your mystic crypt database](https://github.com/astrapi69/mystic-crypt-ui/wiki/authenticate-to-your-mystic-crypt-database)
   * [Secure your passwords with obfuscation](https://github.com/astrapi69/mystic-crypt-ui/wiki/Secure-your-passwords-with-obfuscation)
