@@ -1,6 +1,6 @@
 # new mystic-crypt database
 
-For create a new mystic-crypt database and encrypt your data you will need to define first the file.
+For create a new mystic-crypt database and encrypt your data you will need to define first the file. You can create a new mystic crypt database when you start the appication and the sign in dialog appears. On the sign in dialog there is a button 'New...'. If you click the button 'New...' a file chooser appears and hear you can specify the name of the new mystic crypt database by typing the name in the 'Filename' textfield without an extension. After you click 'Save' in the File chooser the new created file will be in the 'Application File' dropdown as selected value.
 
 # define the master key
  
