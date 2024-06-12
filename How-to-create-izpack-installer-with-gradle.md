@@ -38,6 +38,13 @@ mysticCryptKeyAlias=release.mystic-crypt.key.alias
 
 The follow the same pattern as described in this [article](https://asterios-raptis.medium.com/protect-sensible-data-in-your-build-gradle-file-27c908293711)
 
+There is also the error 
+```
+> jarsigner returned: 1
+```
+this can happen if the path is not properly set in the ~/.gradle/gradle.properties
+
+
 # izpack migration to izpack 5
 
 The project is migrated to to new major version izpack 5.x. 
