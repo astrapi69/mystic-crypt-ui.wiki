@@ -42,7 +42,7 @@ There is also the error
 ```
 > jarsigner returned: 1
 ```
-this can happen if the path is not properly set in the ~/.gradle/gradle.properties
+this can happen if the path of the keystore is not properly set in the ~/.gradle/gradle.properties
 
 
 # izpack migration to izpack 5
