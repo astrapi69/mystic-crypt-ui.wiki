@@ -1,7 +1,10 @@
 # Overview
 
 Before you create the izpack installer file be sure that you have follow the precondions in the [DEPLOYMENT-INFO](https://github.com/astrapi69/mystic-crypt-ui/blob/develop/DEPLOYMENT-INFO.md). 
-* As next you have to set the property 'createIzPackInstaller' to true(in the project gradle.properties file) and then execute the clean, 'withAllDependendiesJar' and the jar task process with gradle. This process will generate the jar files in the directory 'mystic-crypt-ui/build/libs' and the signed jar files in the directory 'mystic-crypt-ui/build/signed*. 
+* As next you have to set the property 'createIzPackInstaller' to true(in the project gradle.properties file)
+* Then execute the clean task. This will delete the build directory 'mystic-crypt-ui/build'
+* Then execute the 'withAllDependendiesJar'. This will create the jar with the suffix *-all.jar
+* Then execute the jar task process with gradle. This process will generate the jar files in the directory 'mystic-crypt-ui/build/libs' and the signed jar files in the directory 'mystic-crypt-ui/build/signed'. 
 * Now we can run the 'izPackCreateInstaller' task that will automatically get the signed jar file and generate the installation jar file in the projects distributions directory 'mystic-crypt-ui/build/distributions'. The generated signed installation jar file can now be deployed for installation to any OS.
 
 There is a new gradle task that reproduce the described behavior from above. The name of the gradle task is 'createIzPackInstallerFromSignedJar' and is in the gradle file 'mystic-crypt-ui/gradle/packaging.gradle'. If you set the flag 'createIzPackInstaller' to true an installer jar will be automatically created in the distributions directory 'mystic-crypt-ui/build/distributions'.
