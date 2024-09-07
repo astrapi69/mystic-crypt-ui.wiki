@@ -39,7 +39,7 @@ mysticCryptKeyPassword=release.mystic-crypt.key.password
 mysticCryptKeyAlias=release.mystic-crypt.key.alias
 ```
 
-The follow the same pattern as described in this [article](https://asterios-raptis.medium.com/protect-sensible-data-in-your-build-gradle-file-27c908293711)
+Follow the same pattern as described in this [article](https://asterios-raptis.medium.com/protect-sensible-data-in-your-build-gradle-file-27c908293711).
 
 There is also the error 
 ```
