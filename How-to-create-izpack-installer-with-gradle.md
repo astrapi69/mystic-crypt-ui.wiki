@@ -1,36 +1,38 @@
+
 # Overview
 
-Before you create the izpack installer file be sure that you have follow the precondions in the [DEPLOYMENT-INFO](https://github.com/astrapi69/mystic-crypt-ui/blob/develop/DEPLOYMENT-INFO.md). 
-* As next you have to set the property 'createIzPackInstaller' to true(in the project gradle.properties file)
-* Then execute the clean task. This will delete the build directory 'mystic-crypt-ui/build'
-* Then execute the 'withAllDependendiesJar'. This will create the jar with the suffix *-all.jar
-* Then execute the jar task process with gradle. This process will generate the jar files in the directory 'mystic-crypt-ui/build/libs' and the signed jar files in the directory 'mystic-crypt-ui/build/signed'. 
-* Now we can run the 'izPackCreateInstaller' task that will automatically get the signed jar file and generate the installation jar file in the projects distributions directory 'mystic-crypt-ui/build/distributions'. The generated signed installation jar file can now be deployed for installation to any OS.
+Before you create the IzPack installer file, ensure that you have followed the preconditions in the [DEPLOYMENT-INFO](https://github.com/astrapi69/mystic-crypt-ui/blob/develop/DEPLOYMENT-INFO.md). 
 
-There is a new gradle task that reproduce the described behavior from above. The name of the gradle task is 'createIzPackInstallerFromSignedJar' and is in the gradle file 'mystic-crypt-ui/gradle/packaging.gradle'. If you set the flag 'createIzPackInstaller' to true an installer jar will be automatically created in the distributions directory 'mystic-crypt-ui/build/distributions'.
+1. Set the property `createIzPackInstaller` to `true` in the project `gradle.properties` file.
+2. Execute the `clean` task to delete the `mystic-crypt-ui/build` directory.
+3. Run the `withAllDependenciesJar` task to create the jar with the suffix `*-all.jar`.
+4. Execute the `jar` task using Gradle. This process generates the jar files in the `mystic-crypt-ui/build/libs` directory and the signed jar files in the `mystic-crypt-ui/build/signed` directory.
+5. Run the `izPackCreateInstaller` task. This automatically retrieves the signed jar file and generates the installation jar file in the project's distributions directory `mystic-crypt-ui/build/distributions`. The signed installation jar file can now be deployed to any OS.
 
-For more detailed information see the izpack task in the build.gradle file or go direct to the
-[gradle izpack plugin page](https://github.com/bmuschko/gradle-izpack-plugin)
+There is a new Gradle task, `createIzPackInstallerFromSignedJar`, located in the `mystic-crypt-ui/gradle/packaging.gradle` file, that reproduces the above behavior. If the flag `createIzPackInstaller` is set to `true`, an installer jar will automatically be created in the `mystic-crypt-ui/build/distributions` directory.
+
+For more details, refer to the IzPack task in the `build.gradle` file or visit the [Gradle IzPack Plugin page](https://github.com/bmuschko/gradle-izpack-plugin).
 
 # Notes
 
-Since version 6 the build.gradle file is splitted in several section gradle files. One of them is the 'izpack.gradle' file. This file contains the izpack task.
-In the 'packaging.gradle' file are the tasks for generate the jar, signed jar and withAllDependenciesJar.
+Since version 6, the `build.gradle` file is split into several sections. One of them is the `izpack.gradle` file, which contains the IzPack task. In the `packaging.gradle` file, tasks for generating the jar, signed jar, and `withAllDependenciesJar` are located.
 
-# Trouble shooting
+# Troubleshooting
 
-If no installation jar file is generated, see if the property 'createIzPackInstaller' is set to true
+If no installation jar file is generated, ensure that the `createIzPackInstaller` property is set to `true`.
 
-If the following error comes 
+If you encounter the following error:
+
 ```shell
 Execution failed for task ':jar'.
 > Could not get unknown property 'release.mystic-crypt.key.alias' for root project 'mystic-crypt-ui' of type org.gradle.api.Project.
 ```
-This error means that the property 'release.mystic-crypt.key.alias' for the keystore is not set. In the project gradle.properties they are the following properties for the keystore:
+
+This error means that the property `release.mystic-crypt.key.alias` for the keystore is not set. In the project `gradle.properties`, the following properties for the keystore should be defined:
 
 ```
 ##############################
-# keystore properties keys   #
+# Keystore Properties Keys   #
 ##############################
 mysticCryptStoreFile=release.mystic-crypt.store.file
 mysticCryptStoreType=release.mystic-crypt.store.type
@@ -41,16 +43,16 @@ mysticCryptKeyAlias=release.mystic-crypt.key.alias
 
 Follow the same pattern as described in this [article](https://asterios-raptis.medium.com/protect-sensible-data-in-your-build-gradle-file-27c908293711).
 
-There is also the error 
+Additionally, you may encounter the error:
+
 ```
 > jarsigner returned: 1
 ```
-this can happen if the path of the keystore is not properly set in the ~/.gradle/gradle.properties
 
+This can occur if the path to the keystore is not properly set in the `~/.gradle/gradle.properties`.
 
-# izpack migration to izpack 5
+# IzPack Migration to IzPack 5
 
-The project is migrated to to new major version izpack 5.x. 
+The project has migrated to the new major version, IzPack 5.x.
 
-Versions before 6.x uses old version izpack 4.x
-
+Versions before 6.x used the old IzPack 4.x.
