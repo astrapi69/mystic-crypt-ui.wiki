@@ -1,1 +1,4 @@
 Welcome to the mystic-crypt-ui wiki!
+
+New here? Start with link:Getting-Started[Getting Started] — it walks through first launch,
+creating your first database, and what to do afterwards.
