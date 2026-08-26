@@ -64,38 +64,48 @@ that is already on screen.
 
 ## 5. On the command line
 
-This plugin contributes no commands of its own. The closest thing on the command line side are
-the mystic-crypt library's own `hash` and `verify` commands, reachable through `--cli`. They
-cover **Argon2id and PBKDF2 only**, not bcrypt and not scrypt.
+This plugin contributes no commands of its own, and no plugin in this application does: everything
+on the command line comes from the mystic-crypt library, reachable through `--cli`. For hashing
+that is the library's `hash` and `verify` commands, and they cover all four algorithms the window
+offers: `argon2id`, `pbkdf2`, `bcrypt` and `scrypt`.
 
 Hash a password (the jar name carries the version of your installation):
 
 ```
 $ java -jar mystic-crypt-ui-8.2-SNAPSHOT-all.jar --cli hash --password "correct horse battery staple"
-$argon2id$v=19$m=65536,t=3,p=1$Fo3cKFuNt1bzOox7KiE39g$Q9cQR/p6TFqxAePpWEFTYzkRNF04AcIsWwDQexmNPNM
+$argon2id$v=19$m=65536,t=3,p=1$g/KAgjvZMzj3dRKZnzvFmw$DQJEHtn7FgUqM3FYLmQPJ8zqxi4I71e8nYpVP+kUpO8
 ```
 
 A password given as an argument is visible in the process list of the machine. `--password-stdin`
-reads it from the first line of standard input instead, and `--algorithm` picks the algorithm
-(`argon2id`, the default, or `pbkdf2`):
+reads it from the first line of standard input instead, and `--algorithm`, short `-a`, picks the
+algorithm (`argon2id`, the default, `pbkdf2`, `bcrypt` or `scrypt`):
 
 ```
 $ printf 'correct horse battery staple\n' | java -jar mystic-crypt-ui-8.2-SNAPSHOT-all.jar --cli hash --algorithm pbkdf2 --password-stdin
-$pbkdf2-sha256$i=600000$MfNpiwvkgOOmYCuDuAInug$ShKPvlXZWj5K+uDcg6JqX9sukzIMAyy3/fdCSnzDFnw
+$pbkdf2-sha256$i=600000$csj4mUh03+IGUHJxemHR3w$qNiO3GUJYFD5ROiDwA05Fv2z2bQHO8FC6uiOjbIz5TE
+$ printf 'correct horse battery staple\n' | java -jar mystic-crypt-ui-8.2-SNAPSHOT-all.jar --cli hash -a bcrypt --password-stdin
+$2y$10$XMZJnxdM95bQLym9vkB9ZOTVDgcR45FQOiHg8TdMLqh6cPh7Zr7cq
+$ printf 'correct horse battery staple\n' | java -jar mystic-crypt-ui-8.2-SNAPSHOT-all.jar --cli hash -a scrypt --password-stdin
+$scrypt$ln=15,r=8,p=1$1zG29TsNWMKpUncVYPbVow$KfcjeX3OXTYV8jDlFTeNZgYDhy6W2g9HOFk139yF2RM
 ```
 
-Check a password against a hash. Put the hash in single quotes, otherwise the shell eats the
-dollar signs:
+Check a password against a hash. There is no algorithm option on `verify`, and there is nothing to
+select: which algorithm made a hash is read out of the hash itself, and the name in brackets after
+the answer is the one it found. Put the hash in single quotes, otherwise the shell eats the dollar
+signs:
 
 ```
-$ java -jar mystic-crypt-ui-8.2-SNAPSHOT-all.jar --cli verify --hash '$argon2id$v=19$m=65536,t=3,p=1$Fo3cKFuNt1bzOox7KiE39g$Q9cQR/p6TFqxAePpWEFTYzkRNF04AcIsWwDQexmNPNM' --password "correct horse battery staple"
-matches
+$ java -jar mystic-crypt-ui-8.2-SNAPSHOT-all.jar --cli verify --hash '$argon2id$v=19$m=65536,t=3,p=1$g/KAgjvZMzj3dRKZnzvFmw$DQJEHtn7FgUqM3FYLmQPJ8zqxi4I71e8nYpVP+kUpO8' --password "correct horse battery staple"
+matches (ARGON2ID)
 $ echo $?
 0
 ```
 
-A wrong password prints `does not match` and exits with 1, which is what makes the command usable
-in a script.
+A bcrypt or scrypt hash is checked the same way and answers `matches (BCRYPT)` or
+`matches (SCRYPT)`. A wrong password prints `does not match` with the same algorithm in brackets
+and exits with 1, which is what makes the command usable in a script. A value it does not
+recognise as a hash at all is the third case: it prints an error naming the prefixes it knows and
+exits with 2.
 
 ## 6. Limits and pitfalls
 
@@ -135,8 +145,12 @@ in a script.
   out raw bytes and takes the parameters separately. Other systems will generally not accept it
   as it stands. The Argon2id, PBKDF2 and bcrypt values are in their usual encoded forms and
   travel fine.
-- **The command line covers two of the four algorithms.** A bcrypt or scrypt hash made in the
-  window cannot be checked with `--cli verify`.
+- **The command line takes all four algorithms, but not the window's scrypt form.** An Argon2id,
+  PBKDF2 or bcrypt hash made in the window is checked by `--cli verify` as it stands. A scrypt
+  hash is not: the command line writes and reads the library's `$scrypt$ln=15,r=8,p=1$` form,
+  while the window writes the `scrypt$16384$8$1$` form described above. Handed the window's value,
+  `--cli verify` answers `error: ... is not an encoded hash of a known algorithm: it starts with
+  none of $argon2id$, $pbkdf2-sha256$, $scrypt$, $2a$, $2b$ or $2y$` and exits with 2.
 - **Nothing is stored.** The hash is not written into your database, no history is kept, and the
   window starts empty every time. Copy what you need out before closing it.
 - **Hashing is meant to be slow.** A few tenths of a second per hash is normal and desirable; the
@@ -147,7 +161,7 @@ in a script.
 
 The hashing and the checking are done by the mystic-crypt library and BouncyCastle, nothing is
 implemented in the tool itself except the way an scrypt result is written down. With the library
-version this ships with (mystic-crypt 11.2) the parameters are: Argon2id with 3 passes over 64 MB
+version this ships with (mystic-crypt 12.0.0) the parameters are: Argon2id with 3 passes over 64 MB
 at parallelism 1, a 16 byte random salt and a 32 byte hash; PBKDF2 with HMAC-SHA256 over 600000
 iterations and a 256 bit result; bcrypt at 2^10 rounds; scrypt at N=16384, r=8, p=1. None of them
 is configurable from the window, the cost that was used travels inside the hash. That is also why

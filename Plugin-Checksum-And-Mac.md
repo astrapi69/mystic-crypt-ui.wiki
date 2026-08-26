@@ -79,30 +79,66 @@ There is no setting for the message authentication code: that tab always starts 
 
 ## On the command line
 
-This plugin contributes no command of its own. The closest thing is the `checksum` command of the
-mystic-crypt library, which the installer places next to the application as `mystic-crypt`
-(`mystic-crypt.bat` on Windows) if you selected the *Command-line interface* pack:
+This plugin contributes no command of its own, and neither does any other plugin that ships with
+the application: everything on the command line comes from the mystic-crypt library. The command
+that covers this tool is `checksum`, and the installer places it next to the application as
+`mystic-crypt` (`mystic-crypt.bat` on Windows) if you selected the *Command-line interface* pack.
+It answers both of this page's questions: a plain digest by default, and with `--hmac` a keyed MAC.
+
+### Has the file changed at all: the plain digest
 
 ```bash
 printf 'abc' > /tmp/abc.txt
 ./mystic-crypt checksum -a SHA-256 /tmp/abc.txt
 ```
 
-It prints one line, the checksum as lower case hex, and nothing else:
+It prints one line, the value first so that it stays the first whitespace separated field the way
+`sha256sum` writes it, followed by what was computed over which file:
 
 ```
-ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  SHA-256 digest of /tmp/abc.txt
 ```
 
 `-a` (or `--algorithm`) defaults to `SHA-256`, so it can be omitted; it takes a JDK digest name
 such as `MD5`, `SHA-1`, `SHA-256` or `SHA-512`. A name that does not resolve is refused with
-`unknown digest algorithm '...'. Use a JDK digest name such as MD5, SHA-1, SHA-256 or SHA-512.`
+`error: unknown digest algorithm '...'. Use a JDK digest name such as MD5, SHA-1, SHA-256 or
+SHA-512.` and the command exits with 2.
+
+### Was it changed by somebody without the key: the keyed MAC
+
+Add `--hmac` and a key, and the same command answers the other question instead:
+
+```bash
+printf 'shared-secret\n' | ./mystic-crypt checksum --hmac --key-stdin /tmp/abc.txt
+```
+
+```
+2bef89862d4be49a5a25877babeb9973dbcea0ef6e0a2411e05b2c9c2b00fdca  HmacSHA256 keyed digest of /tmp/abc.txt
+```
+
+With `--hmac`, `-a` names a MAC rather than a digest and defaults to `HmacSHA256`; `HmacSHA512` and
+`HmacSHA3-256` work as well. A digest name in that position is refused rather than quietly hashed:
+
+```
+error: unknown MAC algorithm 'SHA-256'. Use a JDK MAC name such as HmacSHA256, HmacSHA512 or HmacSHA3-256. A plain digest name like SHA-256 is not one: drop --hmac to compute that instead.
+```
+
+The key can also be handed over as `--key shared-secret`, but it then stands in the process
+arguments where anyone on the machine can read it, which is why the example pipes it in with
+`--key-stdin`, the first line of standard input. With neither of the two, nothing is computed and
+the command exits with 2, saying `error: a password is required: pass --password or
+--password-stdin` - the wording says password, the options to pass are `--key` and `--key-stdin`.
+
+The key is used exactly as the window uses it, its characters as UTF-8, so the same file and the
+same key produce the same code on both sides: the two values printed above are the ones the window
+shows for that file, on the **Checksum** and the **Message authentication code** tab.
+
 Run `./mystic-crypt checksum --help` for the full usage.
 
-Two limits worth knowing: the command takes a **file**, never a piece of typed text, and there is
-no command for message authentication codes at all. That half of this tool exists only in the
-window. The desktop application started with `--cli` as its first argument runs the same set of
-commands, plus whatever other installed plugins contribute.
+One limit still applies to both halves: the command takes a **file**, never a piece of typed text,
+so the **Text** input of either tab has no counterpart on the command line. The desktop application
+started with `--cli` as its first argument runs the same commands. A plugin may still add a command
+of its own through the plugin command extension point, but none of the installed ones does.
 
 ## Limits and pitfalls
 

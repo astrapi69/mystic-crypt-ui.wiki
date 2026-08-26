@@ -82,52 +82,85 @@ opened, so a window that is already open keeps whatever is selected in it.
 
 ## 5. On the command line
 
-The tool contributes `keyx`, with the three steps as three separate subcommands, so the
-two sides can be two machines. The command is available once the plugin is installed in
-the plugins directory. `keyx` on its own prints the usage, and each subcommand answers
-`--help`.
+The three steps are also three subcommands of `keyx`, so the two sides can be two
+machines. Since mystic-crypt 12.0.0 `keyx` comes from the library and not from this
+plugin, so it is there whether or not the plugin is installed. `keyx` on its own prints
+the usage, and each subcommand answers `--help`:
 
-The recipient makes a key pair. `-k` is the private key file and is required, `-p`
-writes the public key to a file as well as printing it, `-a` picks the algorithm and
-defaults to `ML-KEM-768`:
+```
+Usage: mystic-crypt keyx [-hV] [COMMAND]
+Exchange a shared secret with another person: 'new' on the recipient's side,
+'send' on the sender's, 'receive' back on the recipient's.
+  -h, --help      Show this help message and exit.
+  -V, --version   Print version information and exit.
+Commands:
+  new      Generate this side's key pair. Exit code 0 = generated, 2 = error.
+  send     Take the recipient's public key and produce a handshake and a shared
+             secret. Exit code 0 = done, 2 = error.
+  receive  Take the handshake and arrive at the same shared secret. Exit code 0
+             = done, 2 = error.
+```
+
+The recipient makes a key pair. `-k, --key` is the file this side's private key is
+written to and is required, `-a, --algorithm` picks the algorithm and defaults to
+`ML-KEM-768`, `-p, --public` writes the public half to a file:
 
 ```
 java -jar mystic-crypt-ui.jar --cli keyx new -a ML-KEM-768 -k recipient.key -p recipient.pub
 ```
 
 ```
-MCKX1$PUB$ML-KEM-768$MIIEsjALBglghkgBZQMEBAIDggShA...
+algorithm: ML-KEM-768
+private key written to recipient.key - this file is the secret half, hand out only the public one
+public key written to recipient.pub
+```
+
+Without `-p` the public half is printed instead of written, as the one line to hand to
+the other side:
+
+```
+public key: MCKX1$PUB$ML-KEM-768$MIIEsjALBglghkgBZQMEBAIDggShAOLWX0tVWu58c8rQbi0DI...
 ```
 
 The sender encapsulates against that public key, and can encrypt a message in the same
-run. `-o` writes the handshake to a file, `-e` the encrypted message:
+run. `-r, --recipient` is the file holding the recipient's public key and is required,
+`-o, --out` writes the handshake to a file instead of printing it, `-m, --message` is the
+message and `-e, --encrypted` the file its encrypted form goes to:
 
 ```
 java -jar mystic-crypt-ui.jar --cli keyx send -r recipient.pub -m "meet at eight" -o handshake.txt -e message.txt
 ```
 
 ```
-MCKX1$HS$ML-KEM-768$q0YVBH2mS1Nn6y8oQ0dZ...
-fingerprint 3f9a1c04
-6mBk1cJ0RrEyLbP7Za0xQ2Fa8dP1u...
+algorithm: ML-KEM-768
+handshake written to handshake.txt
+shared secret fingerprint: ec6b859c - read it out to the other side to check that both match
+encrypted message written to message.txt
 ```
 
-The recipient turns the handshake into the same secret and reads the message:
+The recipient turns the handshake into the same secret and reads the message. `-k` is the
+private key from the first step, `-s, --handshake` the handshake that came back, and
+`-e, --encrypted` the encrypted message to read:
 
 ```
 java -jar mystic-crypt-ui.jar --cli keyx receive -k recipient.key -s handshake.txt -e message.txt
 ```
 
 ```
-fingerprint 3f9a1c04
-meet at eight
+algorithm: ML-KEM-768
+shared secret fingerprint: ec6b859c - it must match the one the other side read out
+message: meet at eight
 ```
 
-Both sides print a `fingerprint` line. If the two lines differ, the exchange did not
-happen between the two keys that were meant, and nothing further should be trusted.
+Both sides print a `shared secret fingerprint:` line and say in that same line what to do
+with it. If the two differ, the exchange did not happen between the two keys that were
+meant, and nothing further should be trusted.
 
-The hybrid algorithm name contains spaces and a plus sign, so it needs quoting:
-`-a "Hybrid X25519 + ML-KEM-768"`.
+Every subcommand exits 0 when it did what was asked and 2 on an error. The hybrid
+algorithm name contains spaces and a plus sign, so it needs quoting:
+`-a "Hybrid X25519 + ML-KEM-768"`. A name that is not offered is refused by listing all
+of them: `'bogus' is not one of ML-KEM-768, ML-KEM-512, ML-KEM-1024, X25519, Hybrid
+X25519 + ML-KEM-768`.
 
 ## 6. Limits and pitfalls
 
@@ -168,11 +201,13 @@ The hybrid algorithm name contains spaces and a plus sign, so it needs quoting:
   needed here`, a partial file gives `this stored key is incomplete`.
 - **A message that was altered on the way is refused,** it never decrypts into rubbish.
   A single flipped bit makes **Read it** fail.
-- **On the command line, an existing private key file is never overwritten.** `keyx new`
-  stops with `'recipient.key' already exists` rather than losing every message ever sent
-  to that key. A file that is not there is named too, for example
-  `'nothing.pub' is not a file`, and handing the public key to `receive -k` is refused
-  with the same "private key of this side" message as in the window.
+- **On the command line, `keyx new` overwrites an existing private key file without
+  asking.** Pointing `-k` at a file that already holds a key pair replaces it, and every
+  message ever sent to the old key becomes unreadable, so pick a name that is not in use
+  yet. A file that is not there ends the run with `error:` and the path, and handing the
+  public key to `receive -k` is refused with the same "private key of this side" message
+  as in the window: `error: this is the public half; the private key of this side is
+  needed here`.
 
 ## 7. Under the hood
 

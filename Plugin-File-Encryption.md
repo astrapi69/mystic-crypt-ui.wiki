@@ -85,55 +85,73 @@ the list on the left. Change the value in the right-hand column and press **Appl
 
 ## On the command line
 
-The plugin contributes one command, `filecrypt`, with the subcommands `encrypt` and `decrypt`.
-It is available whenever the plugin is installed in the plugins directory
-(`~/.config/mystic-crypt-ui/plugins` on Linux), which is where the installer puts it. Both
-subcommands take the same options:
+The same job is done by two commands of the mystic-crypt library, `encrypt` and `decrypt`. They
+are not contributed by this plugin, they belong to the application itself, so they are there
+whether the plugin is installed or not. Both take the same options:
 
 ```
-  -f, --file=<file>   the file to work on
-  -o, --out=<out>     the file to write; derived from the input when left out
-  -t, --text=<text>   work on this text instead of a file
-  -p, --passphrase[=<passphrase>]
-                      the passphrase; asked for when the value is left out
+  -i, --in=<in>            The file to encrypt, or '-' for standard input.
+  -o, --out=<out>          The file to write. Without it the result is printed
+                             as base64.
+  -p, --passphrase=<passphrase>
+                           The passphrase. Prefer --passphrase-stdin to keep it
+                             out of the process arguments.
+      --passphrase-stdin   Read the passphrase from the first line of standard
+                             input.
+  -t, --text=<text>        The text to encrypt instead of a file.
+      --text-stdin         Read the text to encrypt from standard input.
 ```
 
-Encrypting a file, then decrypting it to a new name:
+`decrypt` has the same list with the wording turned around: `-i` is the file to decrypt, `-t` is
+the Base64 text to decrypt, and without `-o` the result is printed as text.
+
+Encrypting a file, then decrypting it to a new name. Unlike the window, the command line invents
+no name of its own: it is `-o` that decides where the result goes, and without `-o` nothing is
+written at all.
 
 ```console
-$ java -jar mystic-crypt-ui-all.jar --cli filecrypt encrypt -f notes.txt -p demo-passphrase
-encrypted to notes.txt.mcenc
+$ java -jar mystic-crypt-ui-all.jar --cli encrypt -i notes.txt -o notes.txt.enc -p demo-passphrase
+encrypted 12 bytes to notes.txt.enc
 
-$ java -jar mystic-crypt-ui-all.jar --cli filecrypt decrypt -f notes.txt.mcenc -o recovered.txt -p demo-passphrase
-decrypted to recovered.txt
+$ java -jar mystic-crypt-ui-all.jar --cli decrypt -i notes.txt.enc -o recovered.txt -p demo-passphrase
+decrypted 12 bytes to recovered.txt
 ```
 
-Encrypting a text; the result is one line of Base64 on standard output, so it can be redirected
-into a file or piped onward:
+Encrypting a text with `-t`; the result is one line of Base64 on standard output, so it can be
+redirected into a file or piped onward, and `decrypt -t` takes it back:
 
 ```console
-$ java -jar mystic-crypt-ui-all.jar --cli filecrypt encrypt -t "a short note" -p demo-passphrase
-TUNGSUxFMbQnhhFR/b/cSZ6ykl0fnJUACSfAbp2XquDeQoKvmt8o6qE7+41lx/EIRR8hTKIlIizh5YuLQDfgDPMD9AwgTCtVzSaE7+DfaQ4HDn/4UlRPy2RctLoxm/phLbAe
+$ java -jar mystic-crypt-ui-all.jar --cli encrypt -t "a short note" -p demo-passphrase
+TUNSWVBUAQAJJ8DVLLSoG7Ndpe3nI5MUpjxiC3VdQa2BRhZMf/ZbtooHJIJsWa0Y/GTo+Sm7VV+t9W83jnkYKLJYXPfcUQxZtNW6zgFG3Nbg9dDCJcSB+u9r/Ui10nGsCm4M
 
-$ java -jar mystic-crypt-ui-all.jar --cli filecrypt decrypt -t "TUNGSUxFMbQnhhFR/b/cSZ6ykl0fnJUACSfAbp2XquDeQoKvmt8o6qE7+41lx/EIRR8hTKIlIizh5YuLQDfgDPMD9AwgTCtVzSaE7+DfaQ4HDn/4UlRPy2RctLoxm/phLbAe" -p demo-passphrase
+$ java -jar mystic-crypt-ui-all.jar --cli decrypt -t "TUNSWVBUAQAJJ8DVLLSoG7Ndpe3nI5MUpjxiC3VdQa2BRhZMf/ZbtooHJIJsWa0Y/GTo+Sm7VV+t9W83jnkYKLJYXPfcUQxZtNW6zgFG3Nbg9dDCJcSB+u9r/Ui10nGsCm4M" -p demo-passphrase
 a short note
 ```
 
-Leaving the value off `-p` is the better habit: the passphrase is then asked for and not echoed,
-instead of standing in the shell history and in the process list of every user on the machine.
+A passphrase given as `-p` stands in the shell history and in the process list of every user on
+the machine, which is why the help text of both commands recommends against it.
+`--passphrase-stdin` is the better habit: it reads the passphrase from the first line of standard
+input, where nothing else can read it along.
 
 ```console
-$ java -jar mystic-crypt-ui-all.jar --cli filecrypt encrypt -f notes.txt -p
-Enter value for --passphrase (the passphrase; asked for when the value is left out):
-encrypted to notes.txt.mcenc
+$ printf 'demo-passphrase\n' | java -jar mystic-crypt-ui-all.jar --cli encrypt -i notes.txt -o notes.txt.enc --passphrase-stdin
+encrypted 12 bytes to notes.txt.enc
 ```
 
-`filecrypt` on its own prints the usage of the two subcommands and ends with exit code 0.
-A successful run ends with exit code 0, a failed one with a non-zero code and the reason on
-standard error, as the first line of a Java stack trace, for example
-`give either --file or --text, not both` or
-`'notes.txt.mcenc' already exists - pick another name or remove it first`. Scripts should check
+`encrypt` ends with exit code 0 when it encrypted and 2 on an error. `decrypt` ends with 0 when
+it decrypted, 1 when the passphrase was wrong or the data was altered, and 2 on an error before
+that. The reason is one line on standard error beginning with `error: `, for example
+`error: could not decrypt: the passphrase is wrong or the data was altered` or
+`error: a passphrase is required: pass --passphrase or --passphrase-stdin`. Scripts should check
 the exit code, not the output.
+
+Two differences from the window are worth knowing. The command line writes over an existing
+output file without asking. And it writes a different format: files from this window start with
+the marker `MCFILE1` and are named `.mcenc`, while `encrypt` writes files that start with
+`MCRYPT`, and `decrypt` refuses everything else, ending with exit code 2 and the message
+`not a mystic-crypt encrypted input: it does not start with the marker 'MCRYPT' and format
+version 1`. What was encrypted in this window is opened in this window, what was encrypted on
+the command line is decrypted on the command line.
 
 The jar carries the version in its file name; substitute the one you actually installed.
 

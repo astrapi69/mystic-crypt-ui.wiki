@@ -84,22 +84,66 @@ given explicitly.
 
 ## On the command line
 
-The plugin contributes one command, `share`, with the subcommands `split` and `combine`. It is
-reached through the application jar with the `--cli` switch, from the directory the application
-was installed into:
+Splitting and combining are commands of the mystic-crypt library, not of this plugin: `share`,
+with the subcommands `split` and `combine`. They are there whether or not the secret sharing
+plugin is installed. Reach them through the application jar with the `--cli` switch, from the
+directory the application was installed into:
 
 ```
 java -jar mystic-crypt-ui.jar --cli share
 ```
 
-Called without a subcommand it prints its usage. `--help` works on the command and on both
-subcommands.
+Called without a subcommand it prints its usage:
 
-Note that the separate `mystic-crypt` launcher script runs the library's own command line
-directly and does not load plugins, so `share` is not available there. Only the `--cli` route
-reads the installed plugins, and only if this plugin is actually installed.
+```
+Usage: mystic-crypt share [-hV] [COMMAND]
+Split a secret into shares and combine them back (Shamir secret sharing).
+  -h, --help      Show this help message and exit.
+  -V, --version   Print version information and exit.
+Commands:
+  split    Split a secret into shares, one per line. Exit code 0 = split, 2 =
+             error.
+  combine  Combine shares back into the secret. Exit code 0 = combined, 1 = the
+             shares do not reconstruct a secret, 2 = error.
+```
+
+`--help` works on the command and on both subcommands. Because `share` comes from the library and
+no longer from a plugin, the separate `mystic-crypt` launcher script reaches it as well, there
+without the `--cli` switch and without loading any plugin.
+
+**The shares of the command line and the shares of the window are not the same shares.** The
+window writes `MCSS1$...` lines, the library writes `mcs1:...` lines, and neither side reads the
+other's. Handing a window share to `share combine` ends in
+
+```
+error: not a mystic-crypt share: a share line looks like 'mcs1:<splitId>:<threshold>:<total>:<index>:<value>:<checksum>' but was 'MCSS1$3$5$2$Base64OfTheShare$a1b2c3d4'
+```
+
+with exit code 2. Split and combine on the same side.
 
 ### share split
+
+```
+Usage: mystic-crypt share split [-hV] [--secret-stdin] [--file=<file>]
+                                -n=<shares> [-o=<out>] [--secret=<secret>]
+                                -t=<threshold>
+Split a secret into shares, one per line. Exit code 0 = split, 2 = error.
+      --file=<file>       Split the contents of this file instead of a text
+                            secret.
+  -h, --help              Show this help message and exit.
+  -n, --shares=<shares>   How many shares to produce.
+  -o, --out=<out>         Write the shares to this file instead of printing
+                            them.
+      --secret=<secret>   The secret to split. Prefer --secret-stdin to keep it
+                            out of the process arguments.
+      --secret-stdin      Read the secret from the first line of standard input.
+  -t, --threshold=<threshold>
+                          How many shares are needed to reconstruct the secret.
+  -V, --version           Print version information and exit.
+```
+
+`-t` and `-n` are both required, which is the reason neither of the plugin settings above reaches
+the command line.
 
 ```
 java -jar mystic-crypt-ui.jar --cli share split --secret 'the master password of this database' -t 3 -n 5
@@ -108,45 +152,60 @@ java -jar mystic-crypt-ui.jar --cli share split --secret 'the master password of
 prints one share per line:
 
 ```
-MCSS1$3$5$1$3Xq7...Zk=$4f1c9ab2
-MCSS1$3$5$2$9Lm2...Qp=$7c02de55
-MCSS1$3$5$3$Tt8v...Ra=$b31840ef
-MCSS1$3$5$4$Kd4w...Yz=$0ae6f19c
-MCSS1$3$5$5$Pv1x...Nb=$d5723c48
+mcs1:1c5cbaeb037aa8db:3:5:1:9R6MU7AUqSifdMc-q7MR_epZTzujfMFrWovGPyFa8N4VLHkU:2c9e2c8d
+mcs1:1c5cbaeb037aa8db:3:5:2:Oq9oPmIs93Mm4wg_WBQsjoorxFGHBJ0RtgskraMLTXtHKeXp:8ce54032
+mcs1:1c5cbaeb037aa8db:3:5:3:u9mBTb9ZLS_c5e9xktROBA8A70pLHnwOhOmRsuYwycQwZO-Y:9fc0081c
+mcs1:1c5cbaeb037aa8db:3:5:4:r1FC0f1RzLBlCamP_WCXa0P8ysUT4crJEW9F297FrrIplHrF:19758bf8
+mcs1:1c5cbaeb037aa8db:3:5:5:LieroiAkFuyfD07BN6D14cbX4d7f-yvWI43wxJv-Kg1e2XC0:8a688bdb
 ```
 
-Leave the value off `--secret` and the secret is asked for at the prompt instead of standing in
-your shell history:
+`--secret` puts the secret into the process arguments, where anyone listing processes can read it.
+`--secret-stdin` takes it from the first line of standard input instead, which keeps it out of
+both the argument list and your shell history:
 
 ```
-java -jar mystic-crypt-ui.jar --cli share split --secret -t 3 -n 5
+printf 'the master password of this database\n' | java -jar mystic-crypt-ui.jar --cli share split --secret-stdin -t 3 -n 5
 ```
 
-Split a file rather than a typed secret with `-f`, and write the shares straight to a file with
-`-o`:
+Split a file rather than a typed secret with `--file`, and write the shares straight to a file
+with `-o`:
 
 ```
-java -jar mystic-crypt-ui.jar --cli share split -f ~/keys/master.key -t 3 -n 5 -o ~/shares.txt
+java -jar mystic-crypt-ui.jar --cli share split --file ~/keys/master.key -t 3 -n 5 -o ~/shares.txt
 ```
 
 ```
-wrote 5 shares to /home/you/shares.txt
+wrote 5 shares to /home/you/shares.txt; any 3 of them reconstruct the secret
 ```
 
-`--secret` and `--file` are mutually exclusive and one of them is required
-(`give either --secret or --file`, `give either --secret or --file, not both`). An existing `-o`
-target is never overwritten.
+One of `--secret`, `--secret-stdin` and `--file` is required; with none of them the command says
+`error: a secret is required: pass --secret, --secret-stdin or --file` and exits with 2. They are
+not refused as a combination: given more than one, `--file` wins over `--secret-stdin`, which wins
+over `--secret`. An existing `-o` target is **overwritten without asking**, unlike **Save shares**
+in the window, so point `-o` at a name that is still free.
 
 ### share combine
 
-Give `-s` once per share. **Quote every share in single quotes**: a share is full of `$`
-characters and an unquoted one is mangled by the shell before the application ever sees it.
+```
+Usage: mystic-crypt share combine [-hV] [--file=<file>] [-o=<out>]
+                                  [--share=<shareLines>]...
+Combine shares back into the secret. Exit code 0 = combined, 1 = the shares do
+not reconstruct a secret, 2 = error.
+      --file=<file>          Read the share lines from this file, one per line.
+  -h, --help                 Show this help message and exit.
+  -o, --out=<out>            Write the secret to this file instead of printing
+                               it.
+      --share=<shareLines>   A share line, repeatable.
+  -V, --version              Print version information and exit.
+```
+
+Give `--share` once per share, each one quoted so the shell hands it over untouched:
 
 ```
 java -jar mystic-crypt-ui.jar --cli share combine \
-  -s 'MCSS1$3$5$1$3Xq7...Zk=$4f1c9ab2' \
-  -s 'MCSS1$3$5$3$Tt8v...Ra=$b31840ef' \
-  -s 'MCSS1$3$5$5$Pv1x...Nb=$d5723c48'
+  --share 'mcs1:1c5cbaeb037aa8db:3:5:1:9R6MU7AUqSifdMc-q7MR_epZTzujfMFrWovGPyFa8N4VLHkU:2c9e2c8d' \
+  --share 'mcs1:1c5cbaeb037aa8db:3:5:3:u9mBTb9ZLS_c5e9xktROBA8A70pLHnwOhOmRsuYwycQwZO-Y:9fc0081c' \
+  --share 'mcs1:1c5cbaeb037aa8db:3:5:5:LieroiAkFuyfD07BN6D14cbX4d7f-yvWI43wxJv-Kg1e2XC0:8a688bdb'
 ```
 
 ```
@@ -156,18 +215,39 @@ the master password of this database
 Or read them from a file, one share per line, and write the result to a file:
 
 ```
-java -jar mystic-crypt-ui.jar --cli share combine -f ~/shares.txt -o ~/master.key
+java -jar mystic-crypt-ui.jar --cli share combine --file ~/shares.txt -o ~/master.key
 ```
 
 ```
-wrote the secret to /home/you/master.key
+wrote the reconstructed secret to /home/you/master.key
 ```
 
-`-s` and `-f` can be combined, and at least one of them is required
-(`give --share once per share, or --file`). Without `-o` the secret goes to standard output as
-text; with `-o` the exact bytes are written, which is what you want for a key file. An existing
-`-o` target is never overwritten. Every refusal ends with a non-zero exit code, so a script can
-tell a rebuilt secret from a failed one.
+`--share` and `--file` can be used together, and at least one of them is required
+(`error: no shares were given: pass --share <line> (repeatable) or --file <file>`). Blank lines in
+the file are skipped. Without `-o` the secret goes to standard output as text; with `-o` the exact
+bytes are written, which is what you want for a key file. An existing `-o` target is overwritten
+here as well.
+
+### What the exit codes mean
+
+`combine` separates a failure to read the shares from a failure to rebuild a secret from them, and
+a script can act on the difference:
+
+| Exit code | `share split` | `share combine` |
+|---|---|---|
+| 0 | split | combined, the secret is on standard output or in `-o` |
+| 1 | not used | the shares do not reconstruct a secret |
+| 2 | error | an error before there was anything to reconstruct |
+
+Exit code 1 is what fewer shares than needed gives
+(`error: this split needs 3 shares, but 2 were given`), and so do shares from two different splits
+(`error: these shares belong to different splits: <id> and <id>. Combining them would rebuild
+nonsense rather than either secret`) and the same share handed over twice
+(`error: share 1 was given more than once; the same share twice does not count twice`). Exit code
+2 is for a line that is no share at all, or one whose check value does not fit
+(`error: share 1 of split <id> does not match its own checksum, so it was altered or mistyped`).
+Every refusal writes its message to standard error and prints no secret, so a non-zero exit is
+always safe to read as "no secret came back".
 
 ## Limits and pitfalls
 
@@ -194,9 +274,9 @@ tell a rebuilt secret from a failed one.
   `the same share was given twice`.
 - **Binary secrets do not survive the window intact.** The **Rebuilt secret:** box is text, so a
   key file combined there is shown, and saved, as text; bytes that are not valid UTF-8 come back
-  changed. Split and combine key files on the command line with `-f` and `-o`, which move the raw
-  bytes and are tested to return a key file byte for byte. Splitting a file in the window is
-  fine, it is only the rebuilt side that is textual.
+  changed. Split and combine key files on the command line with `--file` and `-o`, which move
+  the raw bytes and are tested to return a key file byte for byte. Splitting a file in the window
+  is fine, it is only the rebuilt side that is textual.
 - **Nothing confirms the secret you typed.** The **Secret:** field is masked and there is no
   second field to repeat it. A typo is split faithfully, and you will only find out when the
   rebuilt secret does not open anything. Rebuild it once from the shares and compare before you

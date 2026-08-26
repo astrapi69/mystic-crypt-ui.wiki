@@ -82,10 +82,14 @@ next time the Sign and Verify window is opened, not while it is open.
 
 ## On the command line
 
-This tool contributes no commands of its own. The closest thing is the pair of signature
-commands that the mystic-crypt library brings, which the application exposes through `--cli`:
-`sign` and `verify-signature`. They cover Ed25519, ML-DSA and SLH-DSA, not the classical
-algorithms, and they read keys from PEM files only.
+This tool contributes no commands of its own, and neither does any other plugin in this
+application. The closest thing is the pair of signature commands that the mystic-crypt library
+brings, which the application exposes through `--cli`: `sign` and `verify-signature`. Between
+them they cover every family the panel knows, the classical RSA, ECDSA and DSA next to Ed25519,
+ML-DSA and SLH-DSA, and both read their key from a PEM or a DER file. `-a` takes `RSA`,
+`EC` (or `ECDSA`), `DSA`, `Ed25519`, `ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`, an SLH-DSA parameter
+set such as `SLH-DSA-SHA2-128S`, or a JCA name such as `SHA512withRSA`, with dashes or
+underscores accepted.
 
 ```
 # a post-quantum key pair on disk
@@ -101,7 +105,18 @@ wrote signature to doc.sig
 java -jar mystic-crypt-ui-all.jar --cli verify-signature -a ML-DSA-65 \
     --key mldsa-public.pem --in doc.txt --signature doc.sig
 signature is valid
+
+# the same with a classical key, here an RSA private key in DER form
+java -jar mystic-crypt-ui-all.jar --cli sign -a RSA \
+    --key rsa-private.der --in contract.txt --signature contract.sig
+wrote signature to contract.sig
+java -jar mystic-crypt-ui-all.jar --cli verify-signature -a RSA \
+    --key rsa-public.der --in contract.txt --signature contract.sig
+signature is valid
 ```
+
+The one-line summary that `--cli --help` prints for `verify-signature` still names only Ed25519,
+ML-DSA and SLH-DSA; `--cli verify-signature --help` lists what the command really accepts.
 
 The exit code carries the verdict, so a script can branch on it: `0` valid, `1` invalid
 (`signature is invalid` on standard output), `2` an error before the check could happen, such

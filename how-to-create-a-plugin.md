@@ -3,7 +3,7 @@
 mystic-crypt-ui plugins are built on [pf4j](https://github.com/pf4j/pf4j). This page covers
 what a minimal plugin needs; for a complete, buildable starting point see
 [`examples/hello-plugin`](https://github.com/astrapi69/mystic-crypt-ui/tree/develop/examples/hello-plugin)
-in the repository — copy it as a template rather than starting from scratch.
+in the repository - copy it as a template rather than starting from scratch.
 
 # Overview
 
@@ -55,7 +55,7 @@ JInternalFrameExtensions.addInternalFrameToMainFrame(myPanelComponent, internalF
 ```
 
 You don't need to bundle the app's own dependencies (crypt-api, crypt-data, swing-\*, ...) in
-your plugin — pf4j's plugin-first classloading strategy falls back to the host application's
+your plugin - pf4j's plugin-first classloading strategy falls back to the host application's
 classpath for anything your plugin doesn't ship itself.
 
 # The plugin class
@@ -78,7 +78,7 @@ public class HelloPlugin extends Plugin
 }
 ```
 
-The `(PluginWrapper wrapper)` constructor is required — it's how pf4j instantiates your plugin
+The `(PluginWrapper wrapper)` constructor is required - it's how pf4j instantiates your plugin
 class.
 
 # plugin.properties
@@ -99,7 +99,7 @@ pf4j expects a specific, non-jar layout: `plugin.properties` at the root, plus a
 directory holding your compiled `.class` files (this is also where the annotation processor
 writes the extension index it needs to find your `@Extension` classes at runtime). A Gradle
 `Zip` task assembling this is included in
-[`examples/hello-plugin/build.gradle`](https://github.com/astrapi69/mystic-crypt-ui/blob/develop/examples/hello-plugin/build.gradle) —
+[`examples/hello-plugin/build.gradle`](https://github.com/astrapi69/mystic-crypt-ui/blob/develop/examples/hello-plugin/build.gradle) -
 copy that project and run:
 
 ```bash
@@ -113,5 +113,5 @@ The zip is produced at `examples/hello-plugin/build/plugin-dist/hello-plugin-1.0
 
 # Security
 
-Plugins run with the full privileges of the host application — there is no sandboxing, and no
+Plugins run with the full privileges of the host application - there is no sandboxing, and no
 code signing in the current version. Document this clearly for your own plugin's users too.

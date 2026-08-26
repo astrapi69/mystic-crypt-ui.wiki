@@ -109,7 +109,8 @@ way.
 
 This plugin contributes no commands of its own. The closest thing is the pair of
 commands the mystic-crypt library itself brings, reachable through the application's
-`--cli` switch, which covers the simple substitution only:
+`--cli` switch, and they cover both kinds of rule: the plain substitution and the
+operation at named positions.
 
 ```
 java -jar mystic-crypt-ui-8.2-SNAPSHOT-all.jar --cli obfuscate \
@@ -133,15 +134,44 @@ java -jar mystic-crypt-ui-8.2-SNAPSHOT-all.jar --cli disentangle \
 cabbage
 ```
 
-`--rule` is required and repeatable, one substitution each. `--text` takes the text
-inline, `--text-stdin` reads it from standard input instead, which is the better choice
-for anything longer than a word. The plugins that are installed log their start and stop
-on standard error around the result, so redirecting standard output alone gives you a
-clean file.
+`--rule` is required and repeatable. A rule is either a plain substitution, `a=x`, or an
+operated one, `a=x:UPPERCASE@1,4`, which writes the operated character at those positions
+and the substitution everywhere else. The operations are `UPPERCASE`, `LOWERCASE`,
+`NEGATE` and `NONE`, in any capitalisation, and the positions after the `@` are counted
+from 0 and separated by commas, exactly as in the **Indexes** field of the tool window.
+So
 
-There is no command line equivalent of Operated Obfuscation, and an exported `*.obf` rule
-file cannot be handed to these commands: the rules have to be repeated as `--rule`
-options.
+```
+java -jar mystic-crypt-ui-8.2-SNAPSHOT-all.jar --cli obfuscate \
+    --rule a=x:UPPERCASE@1,4 --rule b=y --rule c=z --text "cabbage"
+```
+
+prints
+
+```
+zAyyAge
+```
+
+because the two `a` of `cabbage` sit at positions 1 and 4 and are upper-cased there
+instead of being replaced by `x`. Handing the very same rules to `disentangle` gives
+`cabbage` back:
+
+```
+java -jar mystic-crypt-ui-8.2-SNAPSHOT-all.jar --cli disentangle \
+    --rule a=x:UPPERCASE@1,4 --rule b=y --rule c=z --text "zAyyAge"
+```
+
+The help of `disentangle` still describes `--rule` as the plain `a=x` map, but it accepts
+the operated form, and the way back needs it: with the plain rules alone `zAyyAge` comes
+back as `cAbbAge`.
+
+`--text` takes the text inline, `--text-stdin` reads it from standard input instead, which
+is the better choice for anything longer than a word. The plugins that are installed log
+their start and stop on standard error around the result, so redirecting standard output
+alone gives you a clean file.
+
+An exported `*.obf` rule file cannot be handed to these commands: the rules have to be
+repeated as `--rule` options, operations included.
 
 ## Limits and pitfalls
 

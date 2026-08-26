@@ -89,28 +89,69 @@ file itself.
 
 ## On the command line
 
-This plugin contributes no command of its own yet. The closest thing is the `der2pem`
-command that ships in the mystic-crypt library and is therefore available through the
-application's command line switch:
+No plugin in this application contributes a command of its own; every command on the
+command line comes from the mystic-crypt library and is reached through the application's
+`--cli` switch. The one that matches this plugin is `convert`, which does what *Convert key
+file...* does: it works out what a file holds and converts it in either direction.
+
+Ask it what a file is, and let it convert nothing:
 
 ```
-java -jar mystic-crypt-ui-all.jar --cli der2pem --in ~/keys/key.der --out ~/keys/key.pem
+$ java -jar mystic-crypt-ui-all.jar --cli convert --in ~/keys/key.pem --describe
+/home/you/keys/key.pem is a private key in PKCS#1, the traditional form, PEM encoded, algorithm 1.2.840.113549.1.1.1
 ```
 
-It reads a DER-encoded private key and writes it as PEM. With `--out` it writes the file
-and prints nothing, exiting with code 0. Without `--out` the PEM goes to standard output:
+That answers the same question as the **It holds:** line in the window, in more words: the
+encoding, the wrapping and the algorithm of the key. It is the thing to reach for when a
+file arrived from somewhere else and you do not know what is in it.
+
+To convert, name the target with `--to`, which takes `pem`, `der`, `pkcs1` or `pkcs8`:
 
 ```
------BEGIN RSA PRIVATE KEY-----
-MIIEowIBAAKCAQEA1Qm9...
-...
------END RSA PRIVATE KEY-----
+$ java -jar mystic-crypt-ui-all.jar --cli convert --in ~/keys/key.pem --to pkcs8 --out ~/keys/java-key.pem
+/home/you/keys/key.pem is a private key in PKCS#1, the traditional form, PEM encoded, algorithm 1.2.840.113549.1.1.1
+wrote PEM, PKCS#8 to /home/you/keys/java-key.pem
 ```
 
-Note the header: `der2pem` writes the algorithm specific PKCS#1 form for an RSA key, which
-is the same thing the **to PKCS#1 (openssl)** button produces, not the PKCS#8 form. There
-is no command line equivalent for PEM to DER, for PKCS#1 to PKCS#8, or for certificates
-and public keys; those live only in the windows above.
+Every run prints the description first, so you always see what was read before anything was
+written. The four targets are the four buttons of *Convert key file...*: `--to pkcs8` is
+**to PKCS#8 (Java)**, `--to pkcs1` is **to PKCS#1 (openssl)** and writes the algorithm
+specific `BEGIN RSA PRIVATE KEY` header for an RSA key, `--to der` and `--to pem` are **to
+DER** and **to PEM**. Certificates and public keys go through it as well, between PEM and
+DER:
+
+```
+$ java -jar mystic-crypt-ui-all.jar --cli convert --in ~/certs/example.crt --to der --out ~/certs/example.der
+/home/you/certs/example.crt is an X.509 certificate, PEM encoded, algorithm 1.2.840.113549.1.1.1
+wrote DER to /home/you/certs/example.der
+```
+
+Things worth knowing before you rely on it:
+
+- Without `--out` the result is printed, which only works for PEM. Asking for DER on the
+  terminal is refused with `error: DER is binary and cannot be printed; pass --out to write
+  it to a file`.
+- With neither `--to` nor `--describe` the command describes the file and stops, saying
+  `nothing was converted: pass --to to say what to convert it to, or --describe to ask only
+  what it is`. Nothing is written by accident.
+- `--to der` on a private key always writes the PKCS#8 form, whatever the source was: the
+  confirmation reads `wrote DER, PKCS#8`.
+- `--to pem` on a private key keeps the wrapping the file already had, so a PKCS#1 file
+  stays PKCS#1. When it is the wrapping you want changed, say `--to pkcs8` or `--to pkcs1`.
+- `--to pkcs1` and `--to pkcs8` are for private keys only. On a public key or a certificate
+  they fail with `PKCS#1 and PKCS#8 describe how a private key is wrapped; a public key has
+  neither. Use --to pem or --to der.`
+- A file that is neither a key nor a certificate is reported, not converted:
+  `error: 'plain.txt' is not a DER private key, public key or X.509 certificate this tool
+  converts`. That is the command line form of *nothing this tool recognises*.
+- Exit code 0 means done, 2 means an error.
+
+Unlike *Convert key file...*, the command does not refuse to write over an existing file, so
+pick the `--out` name with the same care you would give any other shell redirection.
+
+The old `der2pem` command still exists and still turns a DER private key into PEM, but it is
+deprecated in favour of `convert`, which detects what the file is and converts in both
+directions. Its own help says so. Use `convert` for new work.
 
 ## Limits and pitfalls
 
