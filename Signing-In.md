@@ -136,14 +136,18 @@ error dialog after you click OK. Which one you get depends on the combination yo
 
 | You tried | Dialog title | Message |
 |---|---|---|
-| Password only | Authentication with Password | Password is not valid |
-| Key file only | Authentication with key file | Key file is not valid |
-| Both | Authentication with Password or key file | Password or key file or both are not valid |
+| Password only | Authentication with Password | Wrong master password. |
+| Key file only | Authentication with key file | This key file does not unlock this database. |
+| Both | Authentication with Password or key file | The master password or the key file is wrong. |
 
 A file that could be decrypted but not read is not reported as a wrong password. Such a dialog is
 titled **Database not opened** and says why: the file names a type no database of this
 application holds, its content could not be read (with the reason), or the key file opened the
-key of the database but the content is in no format this version reads.
+key of the database but the content is in no format this version reads. A file that is not a
+database this application can open (cut off before its content, or not in a format this application
+reads) gets the same title and says so. A database whose content was cut or altered reads as a
+wrong password, because the cipher cannot tell the two apart. The cipher's own error text is never
+shown.
 
 No database is opened after such an error, and the sign-in dialog stays open, so you can correct
 the input and try again.
@@ -229,11 +233,27 @@ written after every successful sign-in and remembers:
 
 - the database file paths you have used, and which one was selected last,
 - the key file paths you have used, and which one was selected last,
-- the state of the two checkboxes.
+- the state of the two checkboxes,
+- for each database, the key file and the two checkboxes it was last signed in with.
 
 That is why a returning user usually finds the dialog already set up correctly and only has to
 type the password. Note what the file does **not** contain: no password, no key material, only
-paths and the two flags.
+paths and the flags.
+
+The entry per database is what makes the dialog follow the database you choose. Choosing a database
+with **Browse...** or in the dropdown sets the key file and both checkboxes to what that database was
+last opened with, and a database the file knows nothing about leaves them as they are. The key file
+is only offered, never used on its own: the password stays required whenever the database was opened
+with one. A key file that has meanwhile been moved or deleted is not offered.
+
+If you do not want the file to say where the key file of each database lies, switch off **Remember
+key files** in the general settings ([[Settings-And-Plugins]]). The sign-in dialog then writes no key
+file path into `memoizedSignin.json`, and the paths already in it are removed when you switch the
+setting off. The two flags per database stay, so the dialog still offers the right checkboxes. The
+setting covers the key file paths of the KeePass import and export dialogs too, but not the vault
+itself, which keeps the key file paths it was opened with (#1122), and not a copy of
+`memoizedSignin.json` that was kept aside as `.unreadable-*` because it could not be read: that copy
+keeps its paths until you delete it, and switching the setting off shows a notice that lists such copies with their paths.
 
 The list prunes itself. If you select an entry whose file has meanwhile been moved or deleted,
 the entry is removed from the dropdown and OK stays disabled until you pick a file that exists.

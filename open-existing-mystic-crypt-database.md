@@ -20,7 +20,10 @@ Under the heading "Enter Master Key" there are three rows:
 Below them are **Help**, **OK** and **Cancel**.
 
 The dialog remembers your last sign-in: the files in both dropdowns, which ones were selected, and
-the state of the two checkboxes. It never remembers the password. So when you come back, the
+the state of the two checkboxes, and for each database the key file it was last opened with. It
+never remembers the password. With **Remember key files** switched off in the general settings, no
+key file path is remembered: the dialog still offers the database and the checkboxes, and you pick
+the key file each time. So when you come back, the
 dialog is usually set up already and the caret waits in the password field.
 
 ## Opening your database
@@ -52,9 +55,9 @@ dialog, and the sign-in dialog stays open so you can correct what you typed:
 
 | You tried | Dialog title | Message |
 |---|---|---|
-| Password only | Authentication with Password | Password is not valid |
-| Key file only | Authentication with key file | Key file is not valid |
-| Both | Authentication with Password or key file | Password or key file or both are not valid |
+| Password only | Authentication with Password | Wrong master password. |
+| Key file only | Authentication with key file | This key file does not unlock this database. |
+| Both | Authentication with Password or key file | The master password or the key file is wrong. |
 
 A file that is not a mystic-crypt database at all, or whose content this version cannot read, is
 not blamed on your password: the dialog is titled **Database not opened** and names the reason.
